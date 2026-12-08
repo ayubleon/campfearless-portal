@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest"
 
 import { campOverlap, type CampDetails } from "@/lib/camp-data"
-import { editionTitle, type Edition } from "@/lib/editions"
+import { currentEditionIds, editions, editionTitle, removeEdition, startEdition, type Edition } from "@/lib/editions"
 
 const list: Edition[] = [
-  { id: "c", name: "December 2026", open: true, facilitatorFee: 500 },
-  { id: "b", name: "August 2026", open: false, facilitatorFee: 500 },
-  { id: "a", name: "Easter 2026", open: false, facilitatorFee: 500 },
+  { id: "c", name: "December 2026", open: true, facilitatorFee: 500, restrictUntilCampDay: false },
+  { id: "b", name: "August 2026", open: false, facilitatorFee: 500, restrictUntilCampDay: false },
+  { id: "a", name: "Easter 2026", open: false, facilitatorFee: 500, restrictUntilCampDay: false },
 ]
 
 describe("edition titles", () => {
@@ -36,5 +36,20 @@ describe("camps must not overlap", () => {
   })
   it("counts a shared single day as an overlap", () => {
     expect(campOverlap(camp([2026, 11, 1], [2026, 11, 6]), camp([2026, 11, 6], [2026, 11, 9]))).not.toBeNull()
+  })
+})
+
+describe("deleting an edition", () => {
+  it("takes it out of the list and, when it was the open one, out of the open editions", () => {
+    startEdition({ id: "to-delete", name: "Made by mistake", open: true, facilitatorFee: 0, restrictUntilCampDay: false })
+    expect(currentEditionIds).toContain("to-delete")
+    removeEdition("to-delete")
+    expect(editions.some((edition) => edition.id === "to-delete")).toBe(false)
+    expect(currentEditionIds).not.toContain("to-delete")
+  })
+  it("leaves the others alone", () => {
+    const before = editions.map((edition) => edition.id)
+    removeEdition("never-existed")
+    expect(editions.map((edition) => edition.id)).toEqual(before)
   })
 })

@@ -12,14 +12,20 @@ export const byDate = (a: Date, b: Date) => a.getTime() - b.getTime()
 
 // For statuses: groups in a meaningful order rather than A to Z. Anything not listed goes last.
 export function byRank(order: string[]) {
-  const rank = (value: string) => { const index = order.indexOf(value); return index === -1 ? order.length : index }
+  const rank = (value: string) => {
+    const index = order.indexOf(value)
+    return index === -1 ? order.length : index
+  }
   return (a: string, b: string) => rank(a) - rank(b)
 }
 
 // Sorts rows by the clicked heading, falling back to the table's default order for ties and when nothing is clicked.
 export function useSortedRows<T>(rows: T[], comparators: Record<string, (a: T, b: T) => number>, defaultCompare: (a: T, b: T) => number) {
   const [sort, setSort] = React.useState<SortState>(null)
-  const toggle = React.useCallback((key: string) => setSort((current) => (current?.key !== key ? { key, direction: "asc" } : current.direction === "asc" ? { key, direction: "desc" } : null)), [])
+  const toggle = React.useCallback(
+    (key: string) => setSort((current) => (current?.key !== key ? { key, direction: "asc" } : current.direction === "asc" ? { key, direction: "desc" } : null)),
+    []
+  )
   const sorted = [...rows].sort((a, b) => {
     const compare = sort ? comparators[sort.key] : undefined
     const primary = compare ? compare(a, b) * (sort!.direction === "asc" ? 1 : -1) : 0

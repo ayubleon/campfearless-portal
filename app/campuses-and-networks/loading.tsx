@@ -1,10 +1,7 @@
-import { AppSidebar } from '@/components/app-sidebar'
-import { CampusesAndNetworksSkeleton } from '@/components/campuses-and-networks-skeleton'
-import { SiteHeader } from '@/components/site-header'
-import {
-  SidebarInset,
-  SidebarProvider,
-} from '@/ui/sidebar'
+import { AppSidebar } from "@/components/layout/app-sidebar"
+import { CampusesAndNetworksSkeleton } from "@/components/campuses/campuses-and-networks-skeleton"
+import { SiteHeader } from "@/components/layout/site-header"
+import { SidebarInset, SidebarProvider } from "@/ui/sidebar"
 
 export default function Loading() {
   return (
@@ -18,7 +15,7 @@ export default function Loading() {
     >
       <AppSidebar variant="inset" />
       <SidebarInset>
-        <SiteHeader title="Campuses and networks" />
+        <SiteHeader title="Networks and campuses" />
         <CampusesAndNetworksSkeleton />
       </SidebarInset>
     </SidebarProvider>

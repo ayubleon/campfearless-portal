@@ -1,13 +1,10 @@
-import { AppSidebar } from '@/components/app-sidebar'
-import { UsersAndRolesScreen } from '@/components/users-and-roles'
-import { RequirePermission } from '@/components/require-permission'
-import { SiteHeader } from '@/components/site-header'
-import {
-  SidebarInset,
-  SidebarProvider,
-} from '@/ui/sidebar'
+import { AppSidebar } from "@/components/layout/app-sidebar"
+import { UsersAndRolesScreen } from "@/components/users-and-roles/users-and-roles"
+import { RequirePermission } from "@/components/session/require-permission"
+import { SiteHeader } from "@/components/layout/site-header"
+import { SidebarInset, SidebarProvider } from "@/ui/sidebar"
 
-export const metadata = { title: 'Users and roles' }
+export const metadata = { title: "Users and roles" }
 
 export default function Page() {
   return (
@@ -22,7 +19,9 @@ export default function Page() {
       <AppSidebar variant="inset" />
       <SidebarInset>
         <SiteHeader title="Users and roles" />
-        <RequirePermission permission="manage-users"><UsersAndRolesScreen /></RequirePermission>
+        <RequirePermission permission="manage-users">
+          <UsersAndRolesScreen />
+        </RequirePermission>
       </SidebarInset>
     </SidebarProvider>
   )

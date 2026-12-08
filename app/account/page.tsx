@@ -1,12 +1,9 @@
-import { AppSidebar } from '@/components/app-sidebar'
-import { AccountScreen } from '@/components/account'
-import { SiteHeader } from '@/components/site-header'
-import {
-  SidebarInset,
-  SidebarProvider,
-} from '@/ui/sidebar'
+import { AppSidebar } from "@/components/layout/app-sidebar"
+import { AccountScreen } from "@/components/account/account"
+import { SiteHeader } from "@/components/layout/site-header"
+import { SidebarInset, SidebarProvider } from "@/ui/sidebar"
 
-export const metadata = { title: 'Account' }
+export const metadata = { title: "Account" }
 
 export default function Page() {
   return (

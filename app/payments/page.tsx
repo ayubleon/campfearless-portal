@@ -1,13 +1,10 @@
-import { AppSidebar } from '@/components/app-sidebar'
-import { PaymentsScreen } from '@/components/payments'
-import { RequirePermission } from '@/components/require-permission'
-import { SiteHeader } from '@/components/site-header'
-import {
-  SidebarInset,
-  SidebarProvider,
-} from '@/ui/sidebar'
+import { AppSidebar } from "@/components/layout/app-sidebar"
+import { PaymentsScreen } from "@/components/payments/payments"
+import { RequirePermission } from "@/components/session/require-permission"
+import { SiteHeader } from "@/components/layout/site-header"
+import { SidebarInset, SidebarProvider } from "@/ui/sidebar"
 
-export const metadata = { title: 'Payments' }
+export const metadata = { title: "Payments" }
 
 export default function Page() {
   return (
@@ -22,7 +19,9 @@ export default function Page() {
       <AppSidebar variant="inset" />
       <SidebarInset>
         <SiteHeader title="Payments" />
-        <RequirePermission permission="verify-payments"><PaymentsScreen /></RequirePermission>
+        <RequirePermission permission="verify-payments">
+          <PaymentsScreen />
+        </RequirePermission>
       </SidebarInset>
     </SidebarProvider>
   )

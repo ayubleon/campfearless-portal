@@ -5,6 +5,6 @@ import { defineConfig } from "vitest/config"
 // data, so they keep working when the sample data is replaced by the real backend. `tests/sample-data.test.ts` is the one
 // exception: it checks the sample data itself and can be deleted once the data comes from the server.
 export default defineConfig({
-  test: { environment: "node", include: ["tests/**/*.test.ts"] },
+  test: { environment: "node", include: ["tests/**/*.test.{ts,tsx}"] },
   resolve: { alias: { "@": path.resolve(import.meta.dirname, ".") } },
 })

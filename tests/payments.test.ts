@@ -24,6 +24,10 @@ describe("what a code should add up to", () => {
     expect(expectedTotal([], [makeFacilitator()], fees, facilitatorFee)).toBe(500)
     expect(expectedTotal([], [makeFacilitator({ feeWaived: true })], fees, facilitatorFee)).toBe(0)
   })
+  it("takes a facilitator's discount off their fee", () => {
+    expect(expectedTotal([], [makeFacilitator({ discountPercent: 50 })], fees, facilitatorFee)).toBe(250)
+    expect(expectedTotal([], [makeFacilitator({ discountPercent: 30 })], fees, facilitatorFee)).toBe(350)
+  })
 })
 
 describe("the amount check", () => {

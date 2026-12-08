@@ -1,82 +1,143 @@
-# Camp Fearless portal: what each screen needs from the server
+# Camp Fearless portal: database functions
 
-A draft from the front end, screen by screen. It says what each screen **shows** (a read) and what it **saves** (a write), the fields involved and the errors it expects. The paths and names are only suggestions: the backend team decides the real ones, and this document should be corrected to match. Tables and columns are in `backend-tables.md`; rules to enforce are there too.
+The portal has no separate server API for its data (the few server routes at the end are for inviting staff, the backups and the health check). Every screen reads and writes by calling a **database function** in Supabase (`supabase/migrations`). Each app lists the functions it may call, with their argument names and types, in `lib/rpc.ts`; every call goes through `rpcOk` or `rpcCall` in `lib/api.ts`, so a wrong name or argument is a build error. `apps/welcome/tests/rpc-schema.test.ts` checks that list against the real schema.
 
-Conventions (suggested): JSON in and out; every call carries the signed-in user's token; lists accept `page` and `pageSize` and return `{ rows, total }`; a failed call returns an error status plus `{ message, fields? }` where `fields` names the invalid inputs. The portal shows the message in a "Failed to ..." toast.
+How the functions behave:
 
-Status codes the screens react to: **400** invalid input (shown under the field), **401** signed out (go to Log in), **403** no permission (shown as "You don't have access"), **404** not found, **409** conflict (a duplicate person, an M-Pesa code already used, a full camp, an edition name taken).
+- Each function checks who is calling. A signed-out caller, or a role without the permission named below, gets `{ ok: false, reason: "forbidden" }`. A rule that refuses the request gets `{ ok: false, reason, message }` (for example `full`, `invalid`, `duplicate`, `closed`), and the screen shows the message. `rpcOk` turns a refusal into an `ApiError`; `rpcCall` returns it for the screen to read.
+- Writes go through `callApi` and the loading buttons, so each button shows its own wording while it runs, and a failure shows the standard "Failed to ..." toast.
+- Every change, print, export and sensitive view writes an audit row from inside the function (`record_audit`), so the audit log cannot be skipped or edited.
+- The public site may call only nine functions (listed at the end). Everything else is for signed-in staff.
+- The portal checks the shape of the big answers (`camp_setup_state`, `staff_state`, `campuses_state`, `roster_records`, `records_for_editions`, `all_records`, `my_profile`, `payments_overview`, `audit_entries_page`, `discount_codes_state`, the waived-campers list, `last_backup` and the walk-in registration reply) when they arrive, in `lib/answer-shapes.ts`. If a field is missing or the wrong kind, the screen shows its normal error and the console names the field. `supabase/tests/answer-shapes.test.ts` runs those checks against the real functions, so a migration that changes an answer fails the tests until the portal's list is updated too.
+- Permissions are the ids in `backend-tables.md`. "Staff" below means any signed-in, active staff member.
 
-Permissions are the ids in `backend-tables.md` (`register`, `check-in`, `check-out`, `issue-waivers`, `verify-payments`, `view-records`, `print-records`, `export-records`, `view-medical`, `edit-camp-setup`, `manage-campuses`, `manage-users`, `view-audit-log`). The server must enforce them; the screens only hide what a role can't use.
+## Reads that load a screen
 
-## Sign-in and account
-
-| Screen | Reads | Saves |
+| Function | Who | Returns |
 |---|---|---|
-| Log in | none | `login` (email, password) returns the user, role, permissions and a token. 401 shows "Invalid email or password." |
-| Forgot password | none | `forgot-password` (email); always answers the same, so addresses can't be guessed |
-| Set up account (from an invite link) | the invite (email, role) | `accept-invite` (token, first name, last name, phone, password) |
-| Account | the signed-in user | `update-me` (first name, last name, phone); `change-password` (current, new). The new password must be at least 8 characters and differ from the current one |
-| Sidebar user menu | the signed-in user and permissions | Log out |
+| `setup_version()` | staff | A small number that moves when Camp setup, Users and roles or Campuses and networks change, so the portal downloads those lists again only when needed |
+| `camp_setup_state()` | staff | Editions, each camp's settings, welcome content, the shared settings and the paybill number and account |
+| `staff_state()` | staff | Users, roles and permissions. Without `manage-users` or `download-backup` other staff show only a name and status (email, role and access blank) and only the caller's own role lists permissions |
+| `site_key_status()` | Super admin | Whether the website site key (0046) is switched on |
+| `campuses_state()` | staff | Networks and campuses (deleted campuses included, marked) |
+| `roster_records()` | `check-in`, `check-out`, `issue-waivers`, `register`, `verify-payments` or `view-records` | Campers and facilitators of the open edition (medical notes only with `view-medical`) |
+| `roster_version()` | same as the roster | A small number that moves when the roster changes. The dashboard asks it every 30 seconds and downloads the roster only when it changed and at least a minute after the last download (`lib/live-refresh.ts`) |
+| `all_records()` | `issue-waivers`, `register`, `verify-payments`, `view-medical` or `view-records` | Everything for the open edition, for Reports |
+| `records_for_editions(editions uuid[])` | same as `all_records` | The same, for the editions picked in Reports |
+| `payments_overview()` | `verify-payments` or `view-records` | Payments with their campers and the expected amounts |
+| `waived_campers()` | `manage-discount-codes` or `view-records` | Campers whose fee was waived in full |
+| `discount_codes_state()` | `manage-discount-codes` | Discount codes with their batch, use and void state |
+| `tribes_state()` | `view-records` | Each running camp's tribes (with girls, boys, arrived, age bands and campus counts), switches and how many campers wait for a tribe |
+| `save_tribes(camp, tribes, spread_campuses, spread_siblings)` | `manage-tribes` | Creates, renames, recolours and removes a camp's tribes (2 to 6) and saves its switches |
+| `copy_tribes(camp)` | `manage-tribes` | Starts a camp's tribes from the latest earlier edition that had some |
+| `plan_tribes(camp, apply)` | `manage-tribes` | Re-spreads over the tribes every camper who has not arrived and was not moved by hand (it empties their tribe first, then places them; campers checked in or out and hand-moved campers stay put). No undo. `apply` false is a preview that changes nothing. Full rule in `backend-tables.md`, Tribes |
+| `move_to_tribe(attendee, tribe)` | `manage-tribes` | Moves one camper to another tribe by hand; planning keeps them there |
+| `remove_tribe(tribe, apply)` | `manage-tribes` | Camp-day removal: spreads all of the tribe's campers (arrived or not, hand-moved too) over the remaining tribes by the usual rules, never below 2 tribes; `apply` false previews by rolling back. Answers with who moved where and who has arrived (needs a new tag). Logged per camper. Keeps the removal (`tribe_removals`) so it can be undone |
+| `undo_tribe_removal(removal)` | `manage-tribes` | Brings a removed tribe back (same name, colour, place) and puts back its campers, except any moved by hand since. Refused when the camp has 6 tribes or the name is taken |
+| `dismiss_tribe_removal(removal)` | `manage-tribes` | Removes the note from the Tribes page for good; the removal can't be undone afterwards |
+| `audit_entries_page(p_search, p_camp, p_area, p_edition, p_from, p_to, p_sort, p_dir, p_size, p_offset)` | `view-audit-log` | One page of the audit log (ten at a time on the screen) with how many entries match in all; the search, filters and sorting run in the database |
+| `audit_entries()` | `view-audit-log` | Every audit row, for the backup file |
+| `last_backup()` | `download-backup` | When the last backup was taken, and by whom (the newest "Backup downloaded" or "Cloud backup made" audit entry; a cloud one reads "Cloud backup made on demand", migration 0076) |
+| `backup_tables()` | `download-backup` | The tables of the complete backup, in the order they load |
+| `backup_table(name)` | `download-backup` | Every row of one table, for the complete backup zip built in the browser |
+| `backup_table_for_job(name)` | the project's service key only | The same rows, for the automatic weekly backup and Back up now, which run on the server with no one signed in |
+| `my_profile()` | staff | The signed-in user's profile |
+| `has_permission(permission text)` | staff | Whether the signed-in role has that permission |
 
-## Dashboard (permission: signed in; actions need `check-in`, `check-out`, `register`)
+## Check-in and arrivals (dashboard)
 
-| Needs | Detail |
-|---|---|
-| Read: figures | for the open edition and a camp (All, MYF, MYA): registered, walk-ins, online checked in, departed early, male and female present, baptism requests, facilitators, spots used and left. Worked out by the server from the tables |
-| Read: roster | campers and facilitators of the open edition: name, age, gender, role (Camper or Facilitator), team, camp, campus (or Invited), status, medical, special needs, emergency contact, fee waived. Filters: edition, camp, campus, role, status, search (name, phone, M-Pesa code). Sort by a column. **Paged** (the screen pages ten at a time) |
-| Read: check-in lookup | search by name, phone, emergency contact phone or M-Pesa code (never medical details); returns matches with their status |
-| Write | `check-in` (one or several people); `undo-check-in`; `exit-permit` (marks checked out, with a time); `undo-check-out`; `edit` a camper (first and last name, age, gender, phone, baptism, medical, special needs; age must fit the camp); `cancel-registration` (frees the spot, leaves the payment). Each one is audited |
-| Errors | 409 when someone is already checked in or out; 400 for age outside the camp's limits |
-
-## Registration (walk-in) (`register`)
-
-| Needs | Detail |
-|---|---|
-| Read | for MYF and MYA: label, age limits, walk-in fee, spots used and left, relationship choices (Parent, Legal Guardian, Sibling, Relative, Other, the same for every camp); the campus list (without Invited); whether the edition is open |
-| Write | `walk-in registration`: camp, the M-Pesa code, up to 10 campers (first and last name, age, gender, phone, baptism, from Mavuno, campus or church, medical, special needs), and one emergency contact (names, phone, relationship). Creates the registrations (checked in) and one pending payment |
-| Errors | 409 duplicate person (returns who they clash with, and a `warning` for look-alikes the staff may confirm), 409 M-Pesa code already used, 409 camp full, 400 invalid fields |
-
-## Waivers (`issue-waivers`, `check-in`)
-
-Read: waivers of the open edition (name, age, gender, phone, camp, campus, baptised, Walk-in or In advance, arrived, issued on, issued by), filtered by camp, campus, arrival, search. Write: `issue-waiver` (a batch of up to 10 campers sharing one emergency contact, same fields as a camper, plus "check in now" for the whole batch; each camper gets their own waiver and registration, all with a fee of KES 0); `check-in` an existing waiver; `undo`. Errors: same 409 duplicate rule.
-
-## Payments (`verify-payments`)
-
-Read: payments of the open edition: code, who is on it (campers or one facilitator), type (Camper or Facilitator), camp (or Both), campus, expected amount, the amount typed, status, registered by. Filters: camp, campus, type, status, search. Write: `set-amount` (digits, up to 7); `verify` (only when the amount equals the expected total); `flag`; `reopen`. Errors: 409 when verifying a payment whose amount does not match.
-
-## Reports (`view-records`; `print-records`, `export-records`, `view-medical`)
-
-Read, three reports, each with the **edition** filter (one or several, so editions combine): campers (camp, campus including Invited, status, payment, registration type, gender, optional church or organisation), facilitators (camp, team, campus, status, payment, gender, M-Pesa code), and age and gender. Each accepts a search, a sort and the columns wanted; the screen builds the printout and the CSV from the result (large reports may need paging or a server-built CSV). Medical and special needs columns are only returned with `view-medical`. Write: `log-event` for "Report printed" and "Report exported" (the audit log needs them).
-
-## Camp setup (`edit-camp-setup`)
-
-| Tab | Reads | Saves |
+| Function | Permission | What it does |
 |---|---|---|
-| Editions | all editions: name, open or closed, dates (worked out from their camps) | `create-edition` (name; copies the last edition's settings); `rename`; `close`; `reopen` (closes the other open one, after the screen asks) |
-| Camp settings | for the open edition: each camp's dates, limit, fees, registration window, link, paused; the shared facilitator fee; the welcome page content | `save-camp` (dates, limit, online and walk-in fee, registration opens and closes; the limit can't be below spots used); `pause` and `resume` the link; `switch-camp` (turn a camp off or on for the open edition: 409 while anyone is registered for it or if it is the edition's only camp); `save-facilitator-fee`; `save-welcome` (per camp: description up to 160 characters, image, three lists); `upload-welcome-image` (an image under 5 MB) |
-| Both | the overlap warning: camps of one edition should not run at the same time (a warning, not an error) | |
+| `check_in(ids uuid[], phone_ids uuid[]?, phone_items jsonb?)` | `check-in` | Checks in campers who are Registered; `phone_ids` handed a phone in, and `phone_items` maps each of them to what came with it, one item per line (0096) |
+| `set_phone_items(reg uuid, items text)` | `check-in` | Changes the list for a checked-in camper whose phone was taken; writes "Phone list changed" to the audit log without the list (0096) |
+| `undo_check_in(reg uuid)` | `check-in` | Puts a checked-in camper back to Registered |
+| `exit_permit(attendee uuid)` | `check-out` | Issues an exit permit (the camper is checked out) |
+| `undo_check_out(attendee uuid)` | `check-out` | Puts a checked-out camper back on site |
+| `edit_attendee(attendee, first, last, age, gender, phone, baptised, medical?, needs?)` | `edit-campers` | Edits a camper's details |
+| `edit_attendee_contact(attendee, first, last, phone, relationship)` | `edit-campers` | Corrects a camper's or facilitator's emergency contact (migration 0079) |
+| `cancel_registration(attendee uuid)` | `cancel-registrations` (`register` or `issue-waivers` for their own kind of registration) | Cancels a registration, frees the spot, keeps the payment on record |
+| `move_camper_to_facilitator(camper uuid, team text, serving text, campus text)` | Super admin only | Moves an adult camper who hasn't checked in to the facilitators (0068): cancels the camper registration and adds a facilitator one with their details and payment. What they paid as a camper is kept as `carried_fee` and counts as their whole facilitator fee, so the payment still adds up. Dashboard roster, ⋯ menu, "Move to facilitators" |
+| `change_facilitator_team(facilitator uuid, team text, serving text)` | Super admin only | Changes the team a registered facilitator serves in and which camp they serve (MYF, MYA or Both), in the open edition (0071). A camp they didn't serve before must be running and have a spot. Written to the audit log. Dashboard roster ⋯ menu and the Facilitators report, "Change team" |
 
-## Campuses and networks (`manage-campuses`)
+## Registration, waivers and payments
 
-Read: networks and campuses (a campus has its network). Write: `add`, `rename`, `delete` a network (409 while it still has campuses); `add`, `rename`, `move to another network`, `delete` a campus. Deleting a campus that has registrations **archives** it (`deleted_at`): it leaves the lists people choose from but stays on every record and shows as "<name> (deleted)". One with none is erased. The system campus **Invited** is never listed, renamed or deleted.
+| Function | Permission | What it does |
+|---|---|---|
+| `submit_walk_in_registration(input jsonb)` | `register` | Registers a batch of walk-in campers with one payment |
+| `set_payment_amount(payment uuid, amount integer)` | `verify-payments` | Saves the amount typed from the M-Pesa message |
+| `decide_payment(payment uuid, next text)` | `verify-payments` | Verifies, flags or reopens a payment |
+| `create_discount_codes(campus, quantity, percent)` | `manage-discount-codes` | Makes a batch of camper discount codes for a campus |
+| `create_facilitator_discount_codes(quantity, percent)` | `manage-discount-codes` | Makes a batch of facilitator discount codes |
+| `void_discount_code(code_id uuid)` | `manage-discount-codes` | Voids an unused code |
 
-## Users and roles (`manage-users`)
+## Camp setup and editions
 
-Read: users (name, email, role, camp access, status active, inactive or pending) and roles (name, description, can sign in, permissions, how many users). Write: `invite` (email, role, camp access; 409 if the email has an account); `resend-invite`; `cancel-invite`; `change` a user's role, access or status (a user can't deactivate or remove themselves, and the system must always keep **at least two active Super admins** (409 when a change would leave fewer: removing, deactivating or changing the role of one of two)); `remove` a user; `create-role`, `edit-role` (name, description, can sign in; 409 on a duplicate name), `delete-role` (409 while users have it), `set-permission` (granting a sensitive one is confirmed in the screen).
+All need `edit-camp-setup`, except where the row says Super admin.
 
-## Audit log (`view-audit-log`)
-
-Read only: entries filtered by edition, camp, area, when (today, 7 days, 30 days, a date range), search; paged ("Load more"). Entries are written by the server whenever something is changed or sensitive data is opened; nobody can edit or delete them.
-
-## Public pages (the welcome page and registration forms, in `campfearless-welcome`)
-
-| Needs | Detail |
+| Function | What it does |
 |---|---|
-| Read | the open editions' camps that run (a camp switched off in Camp setup is not returned, and its permanent registration address answers a clear "isn't running this time" message, not a 404): name, dates, fee, age label, registration status (open, scheduled, paused, full, closed), description, image, the three lists |
-| Write | the camper registration for MYF and MYA, and the facilitator registration (a facilitator from an earlier edition registers again for the open one: nothing carries over, and the 409 duplicate check only looks inside the open edition) (every field required except medical and special needs; names up to 30 characters, church or organisation up to 60; a phone of 10 digits starting 07 or 01; a camper not from Mavuno gets the campus Invited; facilitators are always from Mavuno, so they pick a real campus and are never Invited). Same 409 rules as walk-ins (duplicate person, M-Pesa code used, camp full) |
+| `create_edition(name)`, `rename_edition(edition, name)` | Creates or renames an edition (a new edition opens and closes any other, after the portal asks) |
+| `close_edition(edition)`, `reopen_edition(edition)` | Closes an edition (read-only) or reopens it |
+| `save_camp_settings(camp, camp_start, camp_end, camper_limit, online_fee, walk_in_fee, opens, closes, closes_time)` | Saves one camp's dates, fees, limit and registration window; `closes_time` (Kenya time, optional, default 23:59) is when the link closes on the closing day |
+| `save_welcome_content(camp, description, image, bring[], expect[], know[])` | Saves the welcome page text and image for a camp |
+| `save_poster_image(image)` | Saves the image used on registration posters |
+| `save_facilitator_fee(fee)` | Saves the facilitator fee for the open edition |
+| `set_camp_paused(camp, paused)` | Pauses or resumes a camp's registration link |
+| `set_camp_countdown(camp, visible)` | Shows or hides the closing countdown on the welcome page |
+| `set_camp_runs(camp, runs)` | Switches a camp on or off for the edition |
+| `set_camp_day_restriction(restricted)` | Turns "Restrict system actions until camp day" on or off for the open edition. While on (migration 0066), the reads behind the roster, Reports, Payments, Tribes, Discounts and the audit log leave out a camp's campers before its camp day for everyone but a Super admin |
+| `save_registration_look(look)` | Super admin only. Sets the public registration pages' look, `classic` or `soft` |
+| `delete_edition(edition)` | Super admin only. Deletes an edition that has no campers, facilitators or payments (its discount codes go too); otherwise refuses with `has_registrations` |
 
-**Prices are data, never code.** The online fee, the walk-in fee, the facilitator fee, the limit and the dates are set by a Super admin in Camp setup and saved with `save-camp` / `save-facilitator-fee`. The public welcome page and the registration forms must read them from the server **on every request** (they are rendered per visit, never built into the site), so a change in Camp setup shows on the welcome cards and the registration total straight away, with no code change and no work from the developers. The server also uses the fee that was current when a person registered, so a later change only affects new registrations. Amounts are always shown as `KES 1,000`.
+## Campuses and networks
 
-## How the screens should wait (for the API calls above)
+All need `manage-campuses`: `add_network(name)`, `rename_network(network, name)`, `delete_network(network)`, `add_campus(name, network)`, `rename_campus(campus, name)`, `move_campus(campus, network)`, `delete_campus(campus)`. A campus with registrations is archived, not erased.
 
-Every write shows a loading state on its button ("Saving...") and switches the button off until the call answers, so it can't be sent twice. A failure shows the "Failed to ..." toast and re-enables the button. The portal already has this behaviour: `lib/api.ts` is the one place where a call is made, and `components/loading-button.tsx` is the button.
+## Users and roles
+
+| Function | Permission | What it does |
+|---|---|---|
+| `save_role(role_id, name, description, can_sign_in, permissions[])` | `manage-users` (a Super admin to change the Super admin role) | Creates or edits a role |
+| `set_role_team(role_id, is_team)`, `delete_role(role_id)` | `manage-users` | Marks a role as a facilitator team, deletes a role |
+| `set_staff_role(staff_id, role)` | a Super admin | Changes a user's role (two Super admins are always kept) |
+| `set_staff_access(staff_id, access)` | `manage-users` | Sets a user's camp access |
+| `set_staff_status(staff_id, status)` | `manage-users` | Activates or deactivates a user |
+| `remove_staff(staff_id)` | `manage-users` | Removes a user (their name stays on records as "(removed)") |
+
+Inviting a user takes two database functions and the portal's `/api/invite` route. `check_invite(email, role_id, access, person?)` (`manage-users`) says whether the invite is allowed, and writes nothing. The route then creates the account and sends the Supabase Auth invite email using the service key (`SUPABASE_SERVICE_ROLE_KEY`, kept as a Cloudflare secret and read only by that route). Then `record_invite(user_id, email, role_id, access, person?)` saves the pending staff row and the "User invited" audit entry together, after checking everything again and that the account is the one just invited. If that last step fails, the route deletes the account it just created, so nobody is left with a login and no staff record. A Super admin is needed to invite into a role that manages users (the same rule as `set_staff_role`). Someone who was removed can be invited again (0067): their staff row and login are reused, so `check_invite` also answers `accountId` and `setUp`. If they had already set a password, the sign-in service won't send them an invite, so the route sends a choose-a-password email instead (same `/set-password` page, which sees the pending invite), and their login is never deleted if a later step fails. A resend (the row's Resend invite) sends no facilitator: from 0072 the database uses the name and phone saved on that email's pending or removed invite and checks them the same way.
+
+## Your own account
+
+| Function | Permission | What it does |
+|---|---|---|
+| `activate_my_account(first, last, phone)` | the invited user | Finishes an invite: sets the name and phone and activates the account |
+| `update_my_profile(first, last, phone)` | staff | Saves the profile |
+| `set_my_photo(path)` | staff (own photo only) | Saves or removes the profile photo (not written to the audit log) |
+| `note_password_changed()` | staff | Keeps the date of your password change (shown only to you on Account) after Supabase Auth changes it; not written to the audit log since 0095 |
+| `my_sessions()` | staff | The devices you are signed in on (browser, IP address, rough place, signed in, last active, which one is this device), from Supabase Auth |
+| `note_session_place(city, country)` | staff, through `/api/session-place` (site key) | Saves where your current sign-in came from (Cloudflare's city and country for the request), shown on Signed-in devices |
+| `note_signed_out_other_devices(devices)` | staff | Writes "Signed out other devices" to the audit log after Supabase Auth signs out your other devices |
+| `log_event(action, area, summary?)` | depends on the action (for example `download-backup` for "Backup downloaded", a local download, and "Cloud backup made", Back up now) | Writes an audit row for an action done in the browser |
+
+## Functions the public site may call
+
+`public_camps`, `public_campuses`, `public_facilitator_teams`, `check_discount_code`, `check_facilitator_discount_code`, `find_poster`, `submit_camper_registration`, `submit_facilitator_registration` and `capitalise_sentences`. The two submit functions validate everything again on the server (the shared rules in `packages/shared`), enforce the duplicate check, the camp limit and the registration window, and limit repeated attempts (`rate_blocked`). Details of what the public pages send are in `apps/welcome/docs/registration-pages-handoff.md`.
+
+## Refusals the screens react to
+
+| `reason` | What the screen does |
+|---|---|
+| `forbidden` (signed out, inactive, or no permission) | Shows "You don't have access to do this." |
+| `invalid` | Shows the message under the field |
+| `duplicate`, `full`, `closed`, `conflict`, `not_found`, `too_many` and the discount-code reasons (`discount_invalid`, `discount_used`, `code_used` and so on) | Shows the message from the function |
+| A transport or server error | Shows "Failed to <action>. Something went wrong on our end. Please try again." and re-enables the button |
+
+## The portal's own server routes
+
+| Route | Who | What it does |
+|---|---|---|
+| `POST /api/invite` | a signed-in caller the database allows to invite | Checks the invite with `check_invite`, sends the email with the service key, then saves it with `record_invite` (see `app/api/invite/route.ts`) |
+| `POST /api/backup-copy` | Super admin with `download-backup` | Keeps a copy of the complete backup that was just downloaded in the private Cloudflare R2 bucket (folder `manual/`, newest 20 kept) |
+| `POST /api/backup-now` | Super admin with `download-backup` | "Back up now" in the Backups card on System health: makes a complete backup on the server and keeps it in the bucket (`manual/`) |
+| `POST /internal/scheduled-backup` | the Worker's own Sunday schedule only (`worker.ts` refuses everyone else) | The automatic weekly backup, saved in the bucket (`weekly/`, newest 12 kept) |
+| `GET /api/health` | Super admin only (decided by `site_key_status()`) | Runs the System health checks: the database's site key, the registration site's own `/api/health` and registration pages, and this portal's settings. Answers yes/no per setting and plain sentences, never a secret (see `lib/health-report.ts`, shown on the System health page) |

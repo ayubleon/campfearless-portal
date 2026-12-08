@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "campfearless-portal",
+  "main": "worker.ts",
+  // The system is reached only through its own domain; without these Cloudflare turns the *.workers.dev addresses back on at every build.
+  "workers_dev": false,
+  "preview_urls": false,
+  "compatibility_date": "2026-09-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // Every Sunday at 01:00 UTC (04:00 in Kenya) the worker takes the automatic backup into the private bucket below (worker.ts, lib/backup-job.ts).
+  "triggers": { "crons": ["0 1 * * SUN"] },
+  // The private bucket the backups are kept in (Cloudflare, R2 Object Storage). Public access stays off.
+  "r2_buckets": [{ "binding": "BACKUPS", "bucket_name": "camp-fearless-backups" }],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  // Logs are switched off on purpose: Cloudflare charges for log volume from 1 Dec 2026 and there is no budget for it. Keep it false: if the line is removed, the last setting stays in force.
+  "observability": { "enabled": false }
+}

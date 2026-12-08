@@ -24,18 +24,27 @@ export function parseCsv(text: string): string[][] {
   for (let i = 0; i < source.length; i++) {
     const char = source[i]
     if (quoted) {
-      if (char === '"' && source[i + 1] === '"') { cell += '"'; i++ }
-      else if (char === '"') quoted = false
+      if (char === '"' && source[i + 1] === '"') {
+        cell += '"'
+        i++
+      } else if (char === '"') quoted = false
       else cell += char
     } else if (char === '"') quoted = true
-    else if (char === ",") { row.push(cell); cell = "" }
-    else if (char === "\n" || char === "\r") {
+    else if (char === ",") {
+      row.push(cell)
+      cell = ""
+    } else if (char === "\n" || char === "\r") {
       if (char === "\r" && source[i + 1] === "\n") i++
-      row.push(cell); cell = ""
-      rows.push(row); row = []
+      row.push(cell)
+      cell = ""
+      rows.push(row)
+      row = []
     } else cell += char
   }
-  if (cell !== "" || row.length > 0) { row.push(cell); rows.push(row) }
+  if (cell !== "" || row.length > 0) {
+    row.push(cell)
+    rows.push(row)
+  }
   return rows.filter((cells) => cells.some((value) => value.trim() !== ""))
 }
 
@@ -101,7 +110,15 @@ export function tally(statement: StatementRow[], declared: Declared[]): Tally {
   const missing: Declared[] = []
   for (const payment of declared) {
     const row = first.get(payment.code.toUpperCase())
-    if (row) found.push({ id: payment.id, code: payment.code, paid: row.amount, check: checkAmount(String(row.amount), payment.expected), name: row.name, date: row.date })
+    if (row)
+      found.push({
+        id: payment.id,
+        code: payment.code,
+        paid: row.amount,
+        check: checkAmount(String(row.amount), payment.expected),
+        name: row.name,
+        date: row.date,
+      })
     else missing.push(payment)
   }
   const known = new Set(declared.map((payment) => payment.code.toUpperCase()))

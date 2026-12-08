@@ -33,10 +33,11 @@ describe("sample data hangs together", () => {
   })
   it("uses only real campuses, or Invited for people not from Mavuno", () => {
     for (const person of [...campers, ...facilitators]) expect([...allCampuses, invitedCampus], person.id).toContain(person.campus)
-    for (const camper of campers) if (!camper.fromMavuno) {
-      expect(camper.campus, camper.id).toBe(invitedCampus)
-      expect(camper.church, camper.id).not.toBe("")
-    }
+    for (const camper of campers)
+      if (!camper.fromMavuno) {
+        expect(camper.campus, camper.id).toBe(invitedCampus)
+        expect(camper.church, camper.id).not.toBe("")
+      }
   })
   it("keeps ages inside each camp's limits and phones valid", () => {
     for (const camper of campers) {
@@ -55,13 +56,15 @@ describe("sample data hangs together", () => {
       for (const camp of ["MYF", "MYA"] as const) {
         const counts = stats[camp]
         const checkedIn = counts.walkIn + counts.onlineCheckedIn
-        expect(counts.male + counts.female, `${edition.id} ${camp}`).toBe(checkedIn - counts.departedEarly)
+        expect(counts.male + counts.female, `${edition.id} ${camp}`).toBe(checkedIn - counts.checkedOut)
       }
     }
   })
   it("has John Doe as both the signed-in Super admin and a facilitator", () => {
     expect(initialUsers.find((user) => user.id === "u1")?.name).toBe("John Doe")
     expect(initialRoles.find((role) => role.id === "super-admin")?.permissions.length).toBeGreaterThan(0)
-    expect(facilitators.some((facilitator) => `${facilitator.firstName} ${facilitator.lastName}` === "John Doe" && currentEditionIds.includes(facilitator.editionId))).toBe(true)
+    expect(
+      facilitators.some((facilitator) => `${facilitator.firstName} ${facilitator.lastName}` === "John Doe" && currentEditionIds.includes(facilitator.editionId))
+    ).toBe(true)
   })
 })

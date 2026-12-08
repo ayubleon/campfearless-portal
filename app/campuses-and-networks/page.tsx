@@ -1,13 +1,10 @@
-import { AppSidebar } from '@/components/app-sidebar'
-import { CampusesAndNetworksScreen } from '@/components/campuses-and-networks'
-import { RequirePermission } from '@/components/require-permission'
-import { SiteHeader } from '@/components/site-header'
-import {
-  SidebarInset,
-  SidebarProvider,
-} from '@/ui/sidebar'
+import { AppSidebar } from "@/components/layout/app-sidebar"
+import { CampusesAndNetworksScreen } from "@/components/campuses/campuses-and-networks"
+import { RequirePermission } from "@/components/session/require-permission"
+import { SiteHeader } from "@/components/layout/site-header"
+import { SidebarInset, SidebarProvider } from "@/ui/sidebar"
 
-export const metadata = { title: 'Campuses and networks' }
+export const metadata = { title: "Networks and campuses" }
 
 export default function Page() {
   return (
@@ -21,8 +18,10 @@ export default function Page() {
     >
       <AppSidebar variant="inset" />
       <SidebarInset>
-        <SiteHeader title="Campuses and networks" />
-        <RequirePermission permission="manage-campuses"><CampusesAndNetworksScreen /></RequirePermission>
+        <SiteHeader title="Networks and campuses" />
+        <RequirePermission permission="manage-campuses">
+          <CampusesAndNetworksScreen />
+        </RequirePermission>
       </SidebarInset>
     </SidebarProvider>
   )

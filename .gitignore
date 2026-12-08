@@ -19,9 +19,6 @@ yarn-error.log*
 # env files
 .env*
 
-# vercel
-.vercel
-
 # typescript
 *.tsbuildinfo
 next-env.d.ts
@@ -30,3 +27,7 @@ next-env.d.ts
 .claude/
 CLAUDE.md
 AGENTS.md
+
+# Cloudflare build output
+.open-next
+.wrangler

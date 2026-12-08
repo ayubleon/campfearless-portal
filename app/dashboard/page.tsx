@@ -1,14 +1,9 @@
-export const dynamic = 'force-dynamic'
+import { AppSidebar } from "@/components/layout/app-sidebar"
+import { DashboardOverview } from "@/components/dashboard/dashboard-overview"
+import { SiteHeader } from "@/components/layout/site-header"
+import { SidebarInset, SidebarProvider } from "@/ui/sidebar"
 
-import { AppSidebar } from '@/components/app-sidebar'
-import { DashboardOverview } from '@/components/dashboard-overview'
-import { SiteHeader } from '@/components/site-header'
-import {
-  SidebarInset,
-  SidebarProvider,
-} from '@/ui/sidebar'
-
-export const metadata = { title: 'Dashboard' }
+export const metadata = { title: "Dashboard" }
 
 export default function Page() {
   return (

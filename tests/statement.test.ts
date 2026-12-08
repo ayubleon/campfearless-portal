@@ -3,18 +3,22 @@ import { parseCsv, parseStatement, parseTable, tally } from "@/lib/statement"
 
 describe("parseCsv", () => {
   it("keeps commas and doubled quotes inside quoted cells", () => {
-    expect(parseCsv('a,"b, c","say ""hi"""\r\n1,2,3')).toEqual([["a", "b, c", 'say "hi"'], ["1", "2", "3"]])
+    expect(parseCsv('a,"b, c","say ""hi"""\r\n1,2,3')).toEqual([
+      ["a", "b, c", 'say "hi"'],
+      ["1", "2", "3"],
+    ])
   })
 })
 
 describe("parseStatement", () => {
   it("reads a plain sheet with Date, M-Pesa code, Name and Amount", () => {
-    const { rows, error } = parseStatement("Date,Mpesa Code,Name,Amount\n20/10/2026,rtp9x2lm4a,Jane Wanjiru,\"2,000\"\n")
+    const { rows, error } = parseStatement('Date,Mpesa Code,Name,Amount\n20/10/2026,rtp9x2lm4a,Jane Wanjiru,"2,000"\n')
     expect(error).toBeNull()
     expect(rows).toEqual([{ date: "20/10/2026", code: "RTP9X2LM4A", name: "Jane Wanjiru", amount: 2000 }])
   })
   it("reads Safaricom column names and skips rows with nothing paid in", () => {
-    const text = "Statement,\nReceipt No.,Completion Time,Details,Paid In,Withdrawn\nAAA1111111,2026-10-20 09:00,Pay Bill from 254711 John,500.00,\nBBB2222222,2026-10-20 09:05,Charge,,30.00\n"
+    const text =
+      "Statement,\nReceipt No.,Completion Time,Details,Paid In,Withdrawn\nAAA1111111,2026-10-20 09:00,Pay Bill from 254711 John,500.00,\nBBB2222222,2026-10-20 09:05,Charge,,30.00\n"
     expect(parseStatement(text).rows.map((row) => [row.code, row.amount])).toEqual([["AAA1111111", 500]])
   })
   it("explains a file without the needed columns", () => {
@@ -24,7 +28,10 @@ describe("parseStatement", () => {
 
 describe("parseTable (Excel sheets)", () => {
   it("reads numbers and dates the way Excel hands them over", () => {
-    const { rows } = parseTable([["Date", "Receipt No.", "Details", "Paid In"], [new Date(2026, 9, 20, 9, 5), "aaa1111111", "John", 1500]])
+    const { rows } = parseTable([
+      ["Date", "Receipt No.", "Details", "Paid In"],
+      [new Date(2026, 9, 20, 9, 5), "aaa1111111", "John", 1500],
+    ])
     expect(rows).toEqual([{ date: "20/10/2026 09:05", code: "AAA1111111", name: "John", amount: 1500 }])
   })
 })
@@ -43,7 +50,10 @@ describe("tally", () => {
   ]
   it("splits the codes into matched, short, missing, unknown and repeated", () => {
     const result = tally(statement, declared)
-    expect(result.found.map((item) => [item.code, item.check.kind])).toEqual([["AAA1111111", "matched"], ["BBB2222222", "short"]])
+    expect(result.found.map((item) => [item.code, item.check.kind])).toEqual([
+      ["AAA1111111", "matched"],
+      ["BBB2222222", "short"],
+    ])
     expect(result.missing.map((item) => item.code)).toEqual(["CCC3333333"])
     expect(result.unknown.map((row) => row.code)).toEqual(["ZZZ9999999"])
     expect(result.repeated).toEqual(["AAA1111111"])

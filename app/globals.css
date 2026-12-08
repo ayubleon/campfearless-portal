@@ -2,7 +2,7 @@
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:is(.dark *):not(.force-light *));
 
 @theme inline {
   --color-sidebar-ring: var(--sidebar-ring);
@@ -48,12 +48,13 @@
   --color-status-flagged-foreground: var(--status-flagged-foreground);
   --font-title: var(--font-panton), system-ui, sans-serif;
   --color-attention: var(--attention);
+  --color-warning: var(--warning);
   --color-link: var(--link);
+  --color-page: var(--page);
   --color-camp-accent: var(--camp-accent);
   --color-camp-accent-hover: var(--camp-accent-hover);
   --color-camp-accent-foreground: var(--camp-accent-foreground);
-  --color-nav-active: var(--nav-active);
-  --color-nav-active-foreground: var(--nav-active-foreground);
+  --color-accent-blue: var(--accent-blue);
   --color-brand: var(--brand);
   --color-brand-hover: var(--brand-hover);
   --color-brand-foreground: var(--brand-foreground);
@@ -68,44 +69,42 @@
 
 :root {
   color-scheme: light;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --background: oklch(0.988 0 0);
+  --foreground: oklch(0.141 0.005 285.823);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card-foreground: oklch(0.141 0.005 285.823);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.141 0.005 285.823);
+  --primary: oklch(0.21 0.006 285.885);
   --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.5 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.967 0.001 286.375);
+  --secondary-foreground: oklch(0.21 0.006 285.885);
+  --muted: oklch(0.967 0.001 286.375);
+  --muted-foreground: oklch(0.552 0.016 285.938);
+  --accent: oklch(0.967 0.001 286.375);
+  --accent-foreground: oklch(0.21 0.006 285.885);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
+  --border: oklch(0.92 0.004 286.32);
+  --input: oklch(0.92 0.004 286.32);
+  --ring: oklch(0.705 0.015 286.067);
+  --chart-1: oklch(0.871 0.006 286.286);
+  --chart-2: oklch(0.552 0.016 285.938);
+  --chart-3: oklch(0.442 0.017 285.786);
+  --chart-4: oklch(0.37 0.013 285.805);
+  --chart-5: oklch(0.274 0.006 286.033);
   --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar: oklch(0.965 0 0);
+  --sidebar-foreground: oklch(0.141 0.005 285.823);
   --camp-accent: #f05922;
   --camp-accent-hover: #d84f1b;
   --camp-accent-foreground: #ffffff;
   --link: #1d4ed8;
-  --nav-active: oklch(0.205 0 0);
-  --nav-active-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary: oklch(0.21 0.006 285.885);
   --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --sidebar-accent: oklch(0.925 0 0);
+  --sidebar-accent-foreground: oklch(0.21 0.006 285.885);
+  --sidebar-border: oklch(0.92 0.004 286.32);
+  --sidebar-ring: oklch(0.705 0.015 286.067);
   --status-checked-in: #dcfce7;
   --status-checked-in-foreground: #15803d;
   --status-registered: #ffedd5;
@@ -117,12 +116,21 @@
   --status-flagged: #fee2e2;
   --status-flagged-foreground: #b91c1c;
   --attention: #f05922;
+  --warning: #c2410c;
   --brand: #336699;
   --brand-hover: #2b5985;
   --brand-foreground: #ffffff;
+  /* The Blue main-button colour (Appearance), ObsidianUI's own blue, hover and text. Same in light and dark. */
+  --accent-blue: #2563eb;
+  --accent-blue-hover: #3b82f6;
+  --accent-blue-foreground: #f9fbff;
+  /* ObsidianUI's glossy edge, now used only by a ticked checkbox (buttons are flat): a ring, a glow underneath and a bright top highlight. Their light version also has a dark ring and a black inner bottom
+     shade, which read as a black border on a white page, so the light one has no ring of any kind and no black shade; the dark one below is theirs as it is. */
+  --accent-blue-shadow: 0 2px 4px #2563eb3d, inset 0 4px 6px #ffffff33;
 }
 
 .dark {
+  --accent-blue-shadow: 0 4px 4px #2a2a2a52, 0 0 0 1px #0e0e0e, inset 0 4px 6px #ffffff33, inset 0 0 0 1px #ffffff26, inset 0 -8px 14px #00000026;
   color-scheme: dark;
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
@@ -153,8 +161,6 @@
   --camp-accent-hover: #d84f1b;
   --camp-accent-foreground: #ffffff;
   --link: oklch(0.78 0.12 255);
-  --nav-active: oklch(0 0 0);
-  --nav-active-foreground: oklch(0.985 0 0);
   --sidebar-primary: oklch(0.488 0.243 264.376);
   --sidebar-primary-foreground: oklch(0.985 0 0);
   --sidebar-accent: oklch(0.269 0 0);
@@ -172,12 +178,239 @@
   --status-flagged: oklch(0.3 0.1 25);
   --status-flagged-foreground: oklch(0.82 0.13 25);
   --attention: oklch(0.78 0.2 55);
+  --warning: #fb923c;
 }
 
 /* The welcome page is always light, so its preview in Camp setup is too, even when the portal is dark. */
+/* Structural tokens: how rounded, tall, filled and shadowed the interface parts are. The shared parts (ui/button, input, select, textarea, badge, dialog)
+   read these instead of fixed sizes. These are the defaults, and they are the public site's look (its globals.css carries the same block). The staff
+   portal sets data-portal-style on <html> and restyles them below (Classic, Soft, Compact). */
+:root {
+  --control-radius: calc(var(--radius) * 1.8);
+  --item-radius: calc(var(--radius) * 1.4);
+  --menu-radius: calc(var(--radius) * 1.8);
+  --card-radius: min(calc(var(--radius) * 2.6), 24px);
+  --badge-radius: calc(var(--radius) * 1.8);
+  /* A row's corner inside a menu or filter list: the popup's corner less the gap the rows sit in (0.25rem), so the row, its highlight pane and the popup's
+     edge stay concentric. In each look --menu-radius is the sidebar pill's corner plus that gap, so the highlight is as round as the sidebar's. */
+  --menu-item-radius: calc(var(--menu-radius) - 0.25rem);
+  --control-h: 2rem;
+  --control-h-xs: 1.5rem;
+  --control-h-sm: 1.75rem;
+  --control-h-lg: 2.25rem;
+  --table-head-h: 2.5rem;
+  --input-bg: color-mix(in oklab, var(--input) 50%, transparent);
+  --input-border: transparent;
+  --surface-ring: color-mix(in oklab, var(--foreground) 5%, transparent);
+  --card-shadow: 0 0 #0000;
+  --popup-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --dialog-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+  --tabs-h: 2rem;
+  --tabs-radius: 1rem;
+  --tabs-trigger-radius: 1rem;
+  --tabs-px: 1rem;
+  --footer-bg: color-mix(in oklab, var(--muted) 50%, transparent);
+  --footer-line: 1px;
+  --footer-py: 0.75rem;
+  /* Filters (components/common/filter-control.tsx): a raised control whose edge is a shadow ring, not a border. */
+  --filter-bg: var(--card);
+  --filter-hover: var(--muted);
+  --filter-shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 1px 2px rgb(0 0 0 / 0.06);
+  /* A filter in use: one shade on from the filter's own grey, with a clearer edge. */
+  --filter-active-bg: var(--muted);
+  --filter-active-shadow: 0 0 0 1px rgb(0 0 0 / 0.28), 0 1px 2px rgb(0 0 0 / 0.06);
+}
+.dark {
+  --surface-ring: color-mix(in oklab, var(--foreground) 10%, transparent);
+  --filter-bg: color-mix(in oklab, white 7%, var(--card));
+  --filter-hover: color-mix(in oklab, white 12%, var(--card));
+  --filter-shadow: 0 0 0 1px rgb(0 0 0 / 0.4), inset 0 1px 0 rgb(255 255 255 / 0.1), inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  --filter-active-bg: color-mix(in oklab, white 19%, var(--card));
+  --filter-active-shadow: 0 0 0 1px rgb(0 0 0 / 0.4), inset 0 1px 0 rgb(255 255 255 / 0.15), inset 0 0 0 1px rgb(255 255 255 / 0.4);
+}
+
+/* The three looks of the staff portal (Appearance in the user menu). The attribute sits on <html>, so dialogs and menus, which are drawn at the end of
+   <body>, get it too. Each style changes structure only (corners, heights, fills, borders, shadows); colours come from the light and dark themes, so every
+   style works in both. The public site never sets the attribute.
+   Classic: balanced corners, soft filled inputs with a faint border in light and dark, standard heights, a subtle card shadow.
+   Soft: generous corners, borderless filled inputs, slightly compact, flat.
+   Compact: small corners, crisp outlines, dense heights, almost no shadow. Each style also sets the tabs and the card footer. */
+[data-portal-style="classic"] {
+  --radius: 0.5rem;
+  --control-radius: 0.5rem;
+  --item-radius: 0.375rem;
+  --menu-radius: 0.95rem;
+  --card-radius: 0.75rem;
+  --badge-radius: 9999px;
+  --control-h: 2rem;
+  --control-h-xs: 1.5rem;
+  --control-h-sm: 1.75rem;
+  --control-h-lg: 2.25rem;
+  --table-head-h: 2.5rem;
+  --input-bg: var(--muted);
+  --input-border: color-mix(in oklab, var(--input) 70%, transparent);
+  --card-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --popup-shadow: 0 14px 34px -6px rgb(0 0 0 / 0.19), 0 5px 11px -4px rgb(0 0 0 / 0.11);
+  --dialog-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --tabs-h: 2rem;
+  --tabs-radius: 0.625rem;
+  --tabs-trigger-radius: 0.5rem;
+  --tabs-px: 1rem;
+  --footer-bg: color-mix(in oklab, var(--muted) 50%, transparent);
+  --footer-line: 1px;
+  --footer-py: 0.75rem;
+}
+[data-portal-style="soft"] {
+  --radius: 0.875rem;
+  --control-radius: 1rem;
+  --item-radius: 0.75rem;
+  --menu-radius: 1.475rem;
+  --card-radius: 1.5rem;
+  --badge-radius: 9999px;
+  --control-h: 1.875rem;
+  --control-h-xs: 1.375rem;
+  --control-h-sm: 1.625rem;
+  --control-h-lg: 2.125rem;
+  --table-head-h: 2.25rem;
+  --input-bg: var(--muted);
+  --input-border: transparent;
+  --card-shadow: 0 0 #0000;
+  --popup-shadow: 0 8px 24px -8px rgb(0 0 0 / 0.18);
+  --dialog-shadow: 0 16px 40px -12px rgb(0 0 0 / 0.25);
+  --tabs-h: 2rem;
+  --tabs-radius: 9999px;
+  --tabs-trigger-radius: 9999px;
+  --tabs-px: 1rem;
+  --footer-bg: var(--muted);
+  --footer-line: 0px;
+  --footer-py: 0.75rem;
+}
+/* Compact: small corners, dense heights, crisp outlines and almost no shadow. */
+[data-portal-style="mira"] {
+  --radius: 0.375rem;
+  --control-radius: 0.375rem;
+  --item-radius: 0.25rem;
+  --menu-radius: 0.775rem;
+  --card-radius: 0.5rem;
+  --badge-radius: 0.375rem;
+  --control-h: 1.75rem;
+  --control-h-xs: 1.25rem;
+  --control-h-sm: 1.5rem;
+  --control-h-lg: 2rem;
+  --table-head-h: 2rem;
+  --input-bg: transparent;
+  --input-border: var(--input);
+  --card-shadow: 0 0 #0000;
+  --popup-shadow: 0 2px 8px -2px rgb(0 0 0 / 0.12);
+  --dialog-shadow: 0 8px 24px -8px rgb(0 0 0 / 0.2);
+  --tabs-h: 2rem;
+  --tabs-radius: 0.5rem;
+  --tabs-trigger-radius: 0.375rem;
+  --tabs-px: 0.75rem;
+  --footer-bg: color-mix(in oklab, var(--muted) 40%, transparent);
+  --footer-line: 1px;
+  --footer-py: 0.5rem;
+}
+/* In light mode every look's cards get the same faint lift the public registration pages use (apps/welcome/lib/card-shadow.ts); dark mode keeps each look's own shadow, since a
+   dark shadow would not show on a dark page. Written after the looks so it wins over their --card-shadow, and for both the html element and anything inside it. */
+:root:not(.dark),
+:root:not(.dark) [data-portal-style] {
+  --card-shadow: 0 2px 8px -2px rgb(0 0 0 / 0.025), 0 1px 2px rgb(0 0 0 / 0.012);
+}
+/* The ticked checkbox's gloss for the Plain choice (the Orange and Blue blocks below replace it); the rule that uses it is further down. */
+:root {
+  --check-shadow: inset 0 3px 5px rgb(255 255 255 / 0.22), inset 0 -3px 5px rgb(0 0 0 / 0.25), 0 1px 2px rgb(0 0 0 / 0.2);
+}
+.dark {
+  --check-shadow: inset 0 3px 5px rgb(255 255 255 / 0.9), inset 0 -3px 5px rgb(0 0 0 / 0.12), 0 0 0 1px rgb(0 0 0 / 0.5);
+}
+/* The button colour chosen under Appearance (the shared Button's default variant reads the --button-primary tokens). Plain sets none: the button keeps
+   the theme's own primary colour (white in dark mode, black in light). Orange is the camp orange; Blue, the default, is ObsidianUI's blue (--accent-blue).
+   Every main button has the filters' quiet light, not a gloss: a faint highlight along the top edge, a barely-there inner edge and a soft shade
+   underneath (--button-primary-shadow, the same in every colour); a ticked checkbox keeps its own glossy lift (--check-shadow). */
+:root {
+  --button-primary-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), inset 0 0 0 1px rgb(255 255 255 / 0.06), 0 1px 2px rgb(0 0 0 / 0.12);
+}
+[data-portal-accent="orange"] {
+  --button-primary: var(--camp-accent);
+  --button-primary-hover: var(--camp-accent-hover);
+  --button-primary-foreground: var(--camp-accent-foreground);
+  --check-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25);
+}
+[data-portal-accent="blue"] {
+  --button-primary: var(--accent-blue);
+  --button-primary-hover: var(--accent-blue-hover);
+  --button-primary-foreground: var(--accent-blue-foreground);
+  --check-shadow: var(--accent-blue-shadow);
+}
+/* A ticked checkbox, ObsidianUI's way: the button colour chosen under Appearance with the same glossy lift (a light band along the top edge, a soft
+   shade underneath). Plain keeps the theme's own black (white in dark mode) and gets the gloss from --check-shadow, which the Orange and Blue choices
+   replace with their own button shadow. The shared Checkbox is also on the public site, which keeps its flat tick, so this is styled here and not there. */
+[data-slot="checkbox"][data-state="checked"] {
+  background-color: var(--button-primary, var(--primary));
+  border-color: transparent;
+  color: var(--button-primary-foreground, var(--primary-foreground));
+  box-shadow: var(--check-shadow, none);
+}
+/* The registration choices (the walk-in form, its look preview and the Male/Female and Yes/No buttons in Edit camper details) mirror the public registration site, whose buttons never take the colour chosen under Appearance. `initial` makes the
+   shared Button fall back to the theme's own primary colour here. The sign-in screens (`plain-buttons`) use the same plain black (white in dark mode).
+   They keep the main buttons' soft light, which the public site has too. */
+.registration-buttons,
+.plain-buttons {
+  --button-primary: initial;
+  --button-primary-hover: initial;
+  --button-primary-foreground: initial;
+  --check-shadow: initial; /* a flat tick, like the public site's */
+}
+/* Card footers: Classic and Compact are a tinted band with a top line that runs to the card's edges; Soft is a rounded tinted panel inside the card. */
+[data-slot="card-footer"] {
+  background: var(--footer-bg);
+  border-top: var(--footer-line) solid var(--border);
+  padding-block: var(--footer-py);
+  margin-bottom: calc(var(--card-spacing) * -1);
+}
+[data-portal-style="soft"] [data-slot="card-footer"] {
+  margin-inline: var(--card-spacing);
+  margin-bottom: 0;
+  border-radius: var(--control-radius);
+  padding-inline: calc(var(--card-spacing) * 0.75);
+}
+
+/* Dialog footers: the action buttons sit in a tinted band with a top line that runs to the dialog's edges (Classic and Compact). Dialogs pad themselves with
+   p-4, p-6 or p-4 sm:p-6, so the band reaches the edges by cancelling that padding. Soft has no line: the buttons sit in a rounded tinted panel. */
+[data-slot="dialog-content"] [data-slot="dialog-footer"] {
+  background: var(--footer-bg);
+  border-top: var(--footer-line) solid var(--border);
+  border-radius: 0 0 var(--card-radius) var(--card-radius);
+  padding: var(--footer-py) 1rem;
+}
+[data-slot="dialog-content"].p-4:not(.sm\:p-6) [data-slot="dialog-footer"] { margin-inline: -1rem; margin-bottom: -1rem; }
+[data-slot="dialog-content"].p-6 [data-slot="dialog-footer"] { margin-inline: -1.5rem; margin-bottom: -1.5rem; padding-inline: 1.5rem; }
+[data-slot="dialog-content"].p-4.sm\:p-6 [data-slot="dialog-footer"] { margin-inline: -1rem; margin-bottom: -1rem; }
+@media (min-width: 640px) {
+  [data-slot="dialog-content"].p-4.sm\:p-6 [data-slot="dialog-footer"] { margin-inline: -1.5rem; margin-bottom: -1.5rem; padding-inline: 1.5rem; }
+}
+[data-portal-style="soft"] [data-slot="dialog-content"] [data-slot="dialog-footer"] {
+  margin-inline: 0 !important;
+  margin-bottom: 0 !important;
+  padding: 0.75rem !important;
+  border-radius: var(--control-radius);
+}
+
 .force-light {
   color-scheme: light;
+  /* The raised filter look (the pill behind a selected tab) is worked out from the dark theme's card colour, so it is set again here or a
+     tab inside a light box (the welcome page preview) would get a dark pill with dark text. */
+  --filter-bg: var(--card);
+  --filter-hover: var(--muted);
+  --filter-shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 1px 2px rgb(0 0 0 / 0.06);
+  --filter-active-bg: var(--muted);
+  --filter-active-shadow: 0 0 0 1px rgb(0 0 0 / 0.28), 0 1px 2px rgb(0 0 0 / 0.06);
   --background: oklch(1 0 0);
+  /* The public registration pages sit on this light grey (apps/welcome --page), with white cards on it. */
+  --page: oklch(0.988 0 0);
+  /* Set again here because the dark theme's own value is worked out from its light text colour and would be inherited. */
+  --surface-ring: color-mix(in oklab, var(--foreground) 5%, transparent);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
@@ -206,8 +439,6 @@
   --camp-accent: #f05922;
   --camp-accent-hover: #d84f1b;
   --camp-accent-foreground: #ffffff;
-  --nav-active: oklch(0.205 0 0);
-  --nav-active-foreground: oklch(0.985 0 0);
   --sidebar-primary: oklch(0.205 0 0);
   --sidebar-primary-foreground: oklch(0.985 0 0);
   --sidebar-accent: oklch(0.97 0 0);
@@ -225,6 +456,7 @@
   --status-flagged: #fee2e2;
   --status-flagged-foreground: #b91c1c;
   --attention: #f05922;
+  --warning: #c2410c;
   --brand: #336699;
   --brand-hover: #2b5985;
   --brand-foreground: #ffffff;
@@ -241,11 +473,78 @@
   }
 }
 
-/* Printed reports: only the page content, always in light colours. The paper size and orientation are left to the print dialog;
-   the table adapts to either: text wraps, the header row repeats on every page, and a row never splits across two pages. */
+/* Printed reports: only the page content, always in light colours, laid out like the PDF export: A4, and landscape for a wide report
+   (more than six columns, the "wide" page that components/reports/report-print.tsx asks for). The print dialog can still change either.
+   Text wraps, the header row repeats on every page, and a row never splits across two pages. */
 @page {
+  size: A4;
   margin: 12mm;
 }
+@page wide {
+  size: A4 landscape;
+}
+/* The frosted look of every popup: dropdown menus, Select lists and the date pickers (the popovers labelled "Choose ..."; the small explanation popovers and the colour picker stay solid). One rule, so they stay alike. The Select component is shared with the public site, whose dropdowns stay solid, so the portal styles it here and not in the shared file.
+   Half tinted, not nearly clear: the words stay easy to read, and the blur still picks up the colours behind. A light edge along the top and a soft sheen are what make it read as glass. */
+:is([data-slot="select-content"], [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-slot="popover-content"][aria-label^="Choose"]) {
+  --tw-inset-shadow: inset 0 1px 0 color-mix(in oklab, white 22%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in oklab, white 22%, transparent), 0 0 0 1px var(--surface-ring), var(--popup-shadow);
+  background-color: color-mix(in oklab, var(--popover) 50%, transparent);
+  background-image: linear-gradient(to bottom, color-mix(in oklab, white 9%, transparent), transparent 45%);
+  -webkit-backdrop-filter: blur(32px) saturate(2.2);
+  backdrop-filter: blur(32px) saturate(2.2);
+}
+:root:not(.dark) :is([data-slot="select-content"], [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-slot="popover-content"][aria-label^="Choose"]) {
+  --tw-inset-shadow: inset 0 1px 0 color-mix(in oklab, white 90%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in oklab, white 90%, transparent), 0 0 0 1px var(--surface-ring), var(--popup-shadow);
+  background-color: color-mix(in oklab, var(--popover) 46%, transparent);
+  /* A white sheen is invisible on white, so light mode gets a faint cool shade at the bottom instead: it gives the pane depth rather than a flat sheet. */
+  background-image: linear-gradient(to bottom, color-mix(in oklab, white 35%, transparent), color-mix(in oklab, var(--foreground) 3%, transparent));
+  -webkit-backdrop-filter: blur(22px) saturate(1.8);
+  backdrop-filter: blur(22px) saturate(1.8);
+}
+/* The row menus keep a small gap (p-1) between their highlighted row and the popup's edge; the filter lists had none, so the highlight touched the border. The shared Select has no padding of its own, so the portal adds the same gap here. */
+[data-slot="select-content"] {
+  padding: 0.25rem;
+}
+[data-slot="select-scroll-up-button"],
+[data-slot="select-scroll-down-button"] {
+  background-color: transparent;
+}
+
+/* The highlighted row in every popup. The theme's own highlight is a flat dark grey that barely shows on the dark glass, so the row gets a lighter pane
+   of its own. It is one pane per popup that glides from row to row (lib/popup-glide.ts), so the row itself stays clear. Red rows take the pane too, tinted red. */
+:is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-item"], [data-slot="dropdown-menu-sub-trigger"], [data-slot="select-item"])[data-highlighted]:not([data-no-glide]) {
+  background-color: transparent !important; /* !important: the red rows set their own tint with a more specific utility; the pane carries it instead */
+}
+/* The popups that hold the gliding pane are the place it is measured from. */
+:is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-slot="select-content"]) {
+  position: relative;
+}
+[data-popup-glide] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: var(--menu-item-radius);
+  background-color: color-mix(in oklab, white 15%, transparent);
+}
+/* A red row (Delete, Cancel) gets the pane too: it glides there and its colour eases to the same soft red the row used to draw itself. */
+[data-popup-glide][data-destructive] {
+  background-color: color-mix(in oklab, var(--destructive) 20%, transparent);
+}
+:root:not(.dark) [data-popup-glide][data-destructive] {
+  background-color: color-mix(in oklab, var(--destructive) 10%, transparent);
+}
+/* The rows share the pane's corner. */
+:is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-item"], [data-slot="dropdown-menu-sub-trigger"], [data-slot="select-item"]) {
+  border-radius: var(--menu-item-radius);
+}
+:root:not(.dark) [data-popup-glide] {
+  /* No border and no shadow: in light mode the pane is a soft grey tint (white would vanish on the white popup). */
+  background-color: color-mix(in oklab, var(--foreground) 7%, transparent);
+}
+
 @media print {
   [data-slot="table-container"] {
     overflow: visible !important;
@@ -280,3 +579,187 @@
     --border: #e5e5e5;
   }
 }
+
+/* The Welcome page preview's closing line, a copy of the public site's (`.camp-text-shimmer`): plain colour, with a light sweep for people who allow motion. --ts is the text colour. */
+.camp-text-shimmer { color: var(--ts); }
+@media (prefers-reduced-motion: no-preference) {
+  .camp-text-shimmer {
+    background:
+      linear-gradient(110deg, transparent 38%, color-mix(in oklab, var(--ts) 30%, white) 50%, transparent 62%) 120% 0 / 300% 100% no-repeat,
+      linear-gradient(var(--ts), var(--ts)) 0 0 / 100% 100% no-repeat;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: text-shimmer 6s ease-in-out var(--shimmer-delay, 3s) infinite;
+  }
+}
+/* A spring for things that open, close or slide: it starts fast, overshoots by about 3% and settles softly, the way Apple's interfaces do. Duration is
+   about 500ms. Closing uses --ease-settle, which has no overshoot, because a height cannot go below zero. */
+:root {
+  --ease-spring: linear(0.0, 0.0235, 0.0839, 0.1681, 0.2657, 0.3685, 0.4706, 0.5676, 0.6565, 0.7358, 0.8045, 0.8627, 0.9106, 0.949, 0.9789, 1.0013, 1.0174, 1.0282, 1.0347, 1.0378, 1.0384, 1.037, 1.0345, 1.0311, 1.0272, 1.0233, 1.0194, 1.0157, 1.0124, 1.0095, 1.0069, 1.0048, 1.003, 1.0016, 1.0006, 0.9998, 1);
+  --ease-settle: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-glide: cubic-bezier(0.4, 0, 0.2, 1); /* the tab pill: about 250ms, no overshoot */
+  --ease-popup: linear(0.0, 0.0259, 0.0928, 0.1865, 0.2951, 0.4093, 0.522, 0.6281, 0.724, 0.8078, 0.8786, 0.9364, 0.9819, 1.016, 1.0402, 1.056, 1.0647, 1.068, 1.067, 1.063, 1.0569, 1.0497, 1.042, 1.0342, 1.0269, 1.0202, 1.0143, 1.0093, 1.0051, 1.0019, 1); /* a menu or filter opening: a quicker spring with a hair of overshoot */
+  --ease-rise: cubic-bezier(0.25, 1, 0.5, 1); /* ObsidianUI's standard ease-out: arriving rows and content */
+}
+
+/* Menus, filter lists and popovers open by scaling up from the control that opened them (the transform origin comes from Radix) on a quick spring,
+   fading in over the first part of it, and leave faster than they came. */
+@keyframes popup-in { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
+@keyframes popup-out { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(0.96); } }
+@keyframes popup-fade-in { from { opacity: 0; } to { opacity: 1; } }
+:is([data-slot="select-content"], [data-slot="dropdown-menu-content"], [data-slot="popover-content"])[data-state="open"] {
+  animation: popup-in 400ms var(--ease-popup), popup-fade-in 140ms ease-out;
+}
+:is([data-slot="select-content"], [data-slot="dropdown-menu-content"], [data-slot="popover-content"])[data-state="closed"] { animation: popup-out 120ms ease-out forwards; }
+
+/* A tab that changes a table, copied from ObsidianUI's dashboard shell. Content that leaves slides 28px right, blurs a little and fades over 220ms;
+   content that arrives fades in while dropping 6px over 220ms. On a whole table that is data-swap out and in (useTabSwap in lib/use-tab-swap.ts); on
+   single rows it is .row-swap-leaving and .row-swap-enter (useSwapRows in lib/use-swap-rows.ts). While anything moves the table's scroll area is
+   clipped, so the 28px slide cannot flash a scrollbar. */
+@keyframes swap-out { from { opacity: 1; } to { opacity: 0; transform: translateX(28px); filter: blur(3px); } }
+@keyframes swap-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+[data-swap="out"] tbody { animation: swap-out 220ms cubic-bezier(0.4, 0, 1, 1) forwards; }
+[data-swap="in"] tbody { animation: swap-in 220ms var(--ease-rise); }
+.row-swap-leaving { pointer-events: none; }
+.row-swap-leaving > td { animation: swap-out 220ms cubic-bezier(0.4, 0, 1, 1) forwards; }
+.row-swap-enter > td { animation: swap-in 220ms var(--ease-rise); }
+[data-swap]:not([data-swap="idle"]) [data-slot="table-container"] { overflow: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  :is(.row-swap-leaving, .row-swap-enter) > td, [data-swap] tbody { animation: none; }
+}
+
+/* A table row that was removed (a cancelled or moved registration, a deleted campus) fades, then folds its height away (its cells lose their padding and text size, their contents their height).
+   A status badge that just changed pops in on the spring. Under reduced motion the row simply goes. */
+@keyframes row-cell-out {
+  0% { opacity: 1; }
+  45% { opacity: 0; }
+  100% { opacity: 0; padding-block: 0; height: 0; font-size: 0; line-height: 0; border-color: transparent; }
+}
+@keyframes row-child-out { from { max-height: 5rem; } to { max-height: 0; min-height: 0; margin: 0; padding-block: 0; border-block-width: 0; } }
+@keyframes badge-pop { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.row-leaving { pointer-events: none; }
+.row-leaving > td { animation: row-cell-out 450ms var(--ease-settle) forwards; overflow: hidden; }
+.row-leaving > td > * { animation: row-child-out 450ms var(--ease-settle) forwards; overflow: hidden; }
+.badge-pop { animation: badge-pop 450ms var(--ease-spring); }
+@media (prefers-reduced-motion: reduce) {
+  .row-leaving { display: none; }
+  .badge-pop { animation: none; }
+}
+
+/* A collapsible card's body grows and shrinks to its own height (Radix measures it into --radix-collapsible-content-height). */
+@keyframes collapsible-down { from { height: 0; opacity: 0; } to { height: var(--radix-collapsible-content-height); opacity: 1; } }
+/* Closing fades the content out in the first half, so the clipped edge of a tab bar or card border is never seen as the height shrinks. */
+@keyframes collapsible-up { from { height: var(--radix-collapsible-content-height); opacity: 1; } 50% { opacity: 0; } to { height: 0; opacity: 0; } }
+
+@keyframes text-shimmer {
+  0% { background-position: 120% 0, 0 0; }
+  22%, 100% { background-position: -20% 0, 0 0; }
+}
+
+/* The campfire easter egg (components/layout/easter-eggs.tsx): the flame in the logo sways and its sparks rise. Stops for people who prefer reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .camp-flame { transform-origin: 50% 35%; filter: url(#flame-wave); animation: flame-sway 1.9s ease-in-out infinite; }
+  .camp-flame-core { transform-origin: 50% 35%; transform: scale(0.72); filter: url(#flame-wave-core); animation: flame-core 1.3s ease-in-out infinite; }
+  .camp-spark { opacity: 0; animation: spark-rise 2s ease-out infinite; }
+  .camp-glow { animation: flame-glow 1.4s ease-in-out infinite; }
+  .camp-egg { animation: egg-in 300ms ease-out both; }
+}
+@keyframes flame-sway {
+  0%, 100% { transform: skewX(0deg) scale(1, 1); opacity: 1; }
+  18% { transform: skewX(3deg) scale(0.98, 1.08); opacity: 0.92; }
+  37% { transform: skewX(-2.4deg) scale(1.02, 0.96); opacity: 1; }
+  56% { transform: skewX(2deg) scale(0.99, 1.1); opacity: 0.9; }
+  78% { transform: skewX(-3deg) scale(1.01, 1); opacity: 1; }
+}
+@keyframes flame-core {
+  0%, 100% { transform: scale(0.72, 0.72) skewX(0deg); opacity: 0.95; }
+  22% { transform: scale(0.68, 0.84) skewX(-3deg); opacity: 0.75; }
+  47% { transform: scale(0.76, 0.66) skewX(2.5deg); opacity: 1; }
+  71% { transform: scale(0.7, 0.8) skewX(-1.5deg); opacity: 0.8; }
+}
+@keyframes spark-rise {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0deg) scale(1); }
+  /* Peaks at 60%, not full strength, so the sparks glint softly instead of drawing the eye away from the page. */
+  15% { opacity: 0.6; }
+  100% { opacity: 0; transform: translate(var(--spark-drift, 0), -20px) rotate(var(--spark-spin, 0deg)) scale(0.3); }
+}
+@keyframes flame-glow {
+  0%, 100% { opacity: 0.5; transform: scale(0.9); }
+  30% { opacity: 1; transform: scale(1.1); }
+}
+@keyframes egg-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* Milestone celebration (components/dashboard/milestone-celebration.tsx): embers drift up the screen. Reduced motion shows it still. */
+.camp-ember-up { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .camp-ember-up { display: block; opacity: 0; animation: ember-up 5s ease-out infinite; }
+}
+@keyframes ember-up {
+  0% { opacity: 0; transform: translateY(0) translateX(0); }
+  15% { opacity: 0.9; }
+  100% { opacity: 0; transform: translateY(-85vh) translateX(18px); }
+}
+
+/* The logs of the campfire logo glow like hot coals and crackle (components/layout/flame-logo.tsx). */
+@media (prefers-reduced-motion: no-preference) {
+  .camp-coals { opacity: 0; animation: coals-glow 2.2s ease-in-out infinite; }
+  .camp-logs-heat { animation: logs-heat 2.2s ease-in-out infinite; }
+  .camp-crackle { opacity: 0; animation: crackle 1.6s ease-out infinite; }
+}
+@keyframes coals-glow {
+  0%, 100% { opacity: 0.15; filter: brightness(1); }
+  20% { opacity: 0.85; filter: brightness(1.25); }
+  45% { opacity: 0.4; filter: brightness(1); }
+  65% { opacity: 0.95; filter: brightness(1.35); }
+  85% { opacity: 0.5; filter: brightness(1.1); }
+}
+@keyframes crackle {
+  0%, 70% { opacity: 0; transform: translate(0, 0) scale(1); }
+  76% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--spark-drift, 0), -26px) scale(0.3); }
+}
+@keyframes logs-heat {
+  0%, 100% { opacity: 0.35; transform: scale(0.95); }
+  50% { opacity: 0.8; transform: scale(1.08); }
+}
+
+/* The finale when a milestone count ends (flame-logo.tsx, surge): the fire grows past the logo, then settles; sparks fly out like confetti. */
+@media (prefers-reduced-motion: no-preference) {
+  .camp-surge { transform-origin: 50% 35%; animation: surge 2.8s ease-in-out 1 both; }
+  .camp-surge-glow { animation: surge-glow 2.8s ease-in-out 1 both; }
+  .camp-burst { opacity: 0; animation: burst 1.8s ease-out 1 both; }
+}
+@keyframes surge { 0% { transform: scale(1); } 20% { transform: scale(3); } 55% { transform: scale(2.4); } 100% { transform: scale(1); } }
+@keyframes surge-glow { 0% { transform: scale(1); opacity: 0.6; } 20% { transform: scale(5); opacity: 1; } 100% { transform: scale(1); opacity: 0.6; } }
+@keyframes burst {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.5); }
+  10% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), calc(var(--dy) + 120px)) scale(0.3); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .camp-inferno { transform-origin: 50% 35%; opacity: 0; animation: inferno 3.6s ease-out 1 both; }
+  .camp-bloom { opacity: 0; animation: bloom 3.6s ease-out 1 both; }
+  .camp-shake { animation: shake 0.9s ease-in-out 1.8s 1; }
+}
+@keyframes inferno {
+  0% { opacity: 0; transform: translateX(var(--x)) scale(0.8); }
+  18% { opacity: 0.85; transform: translateX(calc(var(--x) * 1.6)) scale(var(--s)); }
+  55% { opacity: 0.6; transform: translateX(var(--x)) scale(calc(var(--s) * 0.75)); }
+  100% { opacity: 0; transform: translateX(0) scale(1); }
+}
+@keyframes bloom { 0% { opacity: 0; } 20% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes shake { 0%, 100% { transform: translate(0, 0); } 15% { transform: translate(-6px, 4px); } 30% { transform: translate(5px, -5px); } 45% { transform: translate(-4px, -3px); } 60% { transform: translate(4px, 4px); } 80% { transform: translate(-2px, 2px); } }
+
+/* The closing line's clock (`ClosingClock`): hands start at the current time (set from script) and keep turning. Hidden until the start angles are set; still, at the right time, for people who reduce motion. */
+.clock-hand { transform-origin: 12px 12px; transform-box: view-box; }
+svg:not([data-ready]) .clock-hand { visibility: hidden; }
+.clock-hour { transform: rotate(var(--h-a, 0deg)); }
+.clock-minute { transform: rotate(var(--m-a, 0deg)); }
+.clock-second { transform: rotate(var(--s-a, 0deg)); }
+@media (prefers-reduced-motion: no-preference) {
+  svg[data-ready] .clock-hour { animation: clock-spin 43200s linear var(--h-d, 0s) infinite; }
+  svg[data-ready] .clock-minute { animation: clock-spin 3600s linear var(--m-d, 0s) infinite; }
+  svg[data-ready] .clock-second { animation: clock-spin 60s linear var(--s-d, 0s) infinite; }
+}
+@keyframes clock-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }

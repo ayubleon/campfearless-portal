@@ -1,13 +1,10 @@
-import { AppSidebar } from '@/components/app-sidebar'
-import { RegistrationScreen } from '@/components/registration'
-import { RequirePermission } from '@/components/require-permission'
-import { SiteHeader } from '@/components/site-header'
-import {
-  SidebarInset,
-  SidebarProvider,
-} from '@/ui/sidebar'
+import { AppSidebar } from "@/components/layout/app-sidebar"
+import { RegistrationScreen } from "@/components/registration/registration"
+import { RequirePermission } from "@/components/session/require-permission"
+import { SiteHeader } from "@/components/layout/site-header"
+import { SidebarInset, SidebarProvider } from "@/ui/sidebar"
 
-export const metadata = { title: 'Walk-in registration' }
+export const metadata = { title: "Walk-in registration" }
 
 export default function Page() {
   return (
@@ -22,7 +19,9 @@ export default function Page() {
       <AppSidebar variant="inset" />
       <SidebarInset>
         <SiteHeader title="Walk-in camper registration" />
-        <RequirePermission permission="register"><RegistrationScreen /></RequirePermission>
+        <RequirePermission permission="register">
+          <RegistrationScreen />
+        </RequirePermission>
       </SidebarInset>
     </SidebarProvider>
   )

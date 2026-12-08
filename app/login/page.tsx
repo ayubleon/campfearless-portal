@@ -1,9 +1,9 @@
 import Image from "next/image"
 
-import { LoginForm } from "@/components/login-form"
-import { ThemeToggle } from "@/components/site-header"
+import { LoginForm } from "@/components/auth/login-form"
+import { ThemeToggle } from "@/components/layout/site-header"
 
-export const metadata = { title: 'Log in' }
+export const metadata = { title: "Log in" }
 
 export default function LoginPage() {
   return (
@@ -19,14 +19,7 @@ export default function LoginPage() {
         </div>
       </div>
       <div className="relative hidden bg-muted lg:block">
-        <Image
-          src="/login-tent.webp"
-          alt="An orange tent on a grassy hilltop under a cloudy sky"
-          fill
-          sizes="50vw"
-          priority
-          className="object-cover"
-        />
+        <Image src="/login-tent.webp" alt="An orange tent on a grassy hilltop under a cloudy sky" fill sizes="50vw" priority className="object-cover" />
       </div>
     </div>
   )

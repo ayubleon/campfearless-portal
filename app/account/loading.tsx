@@ -1,10 +1,7 @@
-import { AppSidebar } from '@/components/app-sidebar'
-import { AccountSkeleton } from '@/components/account-skeleton'
-import { SiteHeader } from '@/components/site-header'
-import {
-  SidebarInset,
-  SidebarProvider,
-} from '@/ui/sidebar'
+import { AppSidebar } from "@/components/layout/app-sidebar"
+import { AccountSkeleton } from "@/components/account/account-skeleton"
+import { SiteHeader } from "@/components/layout/site-header"
+import { SidebarInset, SidebarProvider } from "@/ui/sidebar"
 
 export default function Loading() {
   return (

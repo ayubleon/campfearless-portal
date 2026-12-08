@@ -1,10 +1,7 @@
-import { AppSidebar } from '@/components/app-sidebar'
-import { UsersAndRolesSkeleton } from '@/components/users-and-roles-skeleton'
-import { SiteHeader } from '@/components/site-header'
-import {
-  SidebarInset,
-  SidebarProvider,
-} from '@/ui/sidebar'
+import { AppSidebar } from "@/components/layout/app-sidebar"
+import { UsersAndRolesSkeleton } from "@/components/users-and-roles/users-and-roles-skeleton"
+import { SiteHeader } from "@/components/layout/site-header"
+import { SidebarInset, SidebarProvider } from "@/ui/sidebar"
 
 export default function Loading() {
   return (
